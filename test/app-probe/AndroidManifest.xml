@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.godmodeprobe">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36"/>
+  <application android:label="God Mode probe">
+    <activity android:name=".Probe" android:exported="true"/>
+  </application>
+</manifest>

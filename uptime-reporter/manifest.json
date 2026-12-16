@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.uptime-reporter",
+  "name": "Uptime Reporter",
+  "description": "Report how long this device has been running.",
+  "version": "1.0.0",
+  "minHostVersion": "1.0.0",
+  "roles": ["tool-provider", "check-provider"],
+  "runtime": "agent",
+  "targets": ["local"],
+  "capabilities": ["device-uptime"],
+  "permissions": [],
+  "ui": [],
+  "settings": [],
+  "hooks": [],
+  "mcp": {
+    "command": "/system/bin/sh",
+    "args": ["server.sh"],
+    "env": {}
+  },
+  "skills": [],
+  "healthcheck": { "timeoutMs": 5000 },
+  "checks": [
+    {
+      "id": "uptime.get",
+      "title": "Minimum uptime",
+      "description": "Passes when the device has been up for at least minSeconds.",
+      "kinds": ["health"],
+      "targets": ["local"]
+    }
+  ]
+}

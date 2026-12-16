@@ -1,0 +1,4 @@
+Enforcing
+Starting: Intent { cmp=com.example.godmodeprobe/.Probe }
+--------- beginning of main
+12-16 19:47:25.732  2901  2917 I GodModeProbe: uid=10213 reply={"ok":false,"error":{"message":"Root plugin access denied","code":"PERMISSION_DENIED"}}

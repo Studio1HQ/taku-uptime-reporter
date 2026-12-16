@@ -1,0 +1,330 @@
+
+## setup
+
+$ getprop ro.build.display.id; getprop ro.build.fingerprint; getenforce; id
+TakuOS1.4.4-20261215110900
+Taku/lineage_taku_emu_arm64/taku_emu64a:17/CP2A.260605.016/20261215110900:userdebug/test-keys
+Enforcing
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+[exit 0]
+
+$ taku-plugin godmode ping
+{"result":{"running":true},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode list
+{"result":[],"ok":true}
+[exit 0]
+
+## install and call
+
+$ taku-plugin godmode install /data/local/tmp/up/uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":true,"error":null,"previousGeneration":null,"manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode list
+{"result":[{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":true,"error":null,"previousGeneration":null,"manifest":{"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","roles":["tool-provider","check-provider"],"minHostVersion":"1.0.0","runtime":"agent"},"state":"started"}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode show com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":true,"error":null,"previousGeneration":null,"manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tools
+{"result":[{"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"pluginId":"com.example.uptime-reporter","skills":[]}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tool com.example.uptime-reporter uptime.get
+{"result":{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","inputSchema":{"type":"object","properties":{"minSeconds":{"type":"integer","minimum":0}},"additionalProperties":false},"effects":[],"capabilities":[],"requirements":[]},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode checks com.example.uptime-reporter
+{"result":[{"pluginId":"com.example.uptime-reporter","checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"up 0h 0m 15s"}],"structuredContent":{"uptimeSeconds":15,"passed":true,"similarity":100,"summary":"up 0h 0m 15s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode run-check com.example.uptime-reporter uptime.get '{}'
+{"result":{"uptimeSeconds":16,"passed":true,"similarity":100,"summary":"up 0h 0m 16s, minimum 0s","unknowns":[]},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode run-check com.example.uptime-reporter uptime.get '{"minSeconds":999999}'
+{"result":{"uptimeSeconds":17,"passed":false,"similarity":0,"summary":"up 0h 0m 17s, minimum 999999s","unknowns":[]},"ok":true}
+[exit 0]
+
+## disable and enable
+
+$ taku-plugin godmode disable com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":false,"error":null,"previousGeneration":null,"manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"stopped","registrations":{"settings":{},"capabilities":[],"ui":{}}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tools
+{"result":[],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"PROVIDER_STOPPED","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode run-check com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"PROVIDER_STOPPED","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode reload com.example.uptime-reporter
+{"error":{"code":"DISABLED","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode rollback com.example.uptime-reporter
+{"error":{"code":"NO_ROLLBACK","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode enable com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":true,"error":null,"previousGeneration":null,"manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tools
+{"result":[{"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"pluginId":"com.example.uptime-reporter","skills":[]}],"ok":true}
+[exit 0]
+
+## install errors
+
+$ taku-plugin godmode install /data/local/tmp/up/uptime-reporter
+{"error":{"code":"ALREADY_INSTALLED","message":"com.example.uptime-reporter 1.0.0"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode install /data/local/tmp/up/bad-id
+{"error":{"code":"INVALID_MANIFEST","message":"invalid id"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode install /data/local/tmp/up/future-host
+{"error":{"code":"HOST_VERSION","message":"requires host 9.0.0"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode install /data/local/tmp/up/nested.zip
+{"error":{"code":"INVALID_MANIFEST","message":"\/data\/local\/agentos\/godmode\/staging\/cd266f64-0966-45f9-b0f6-c759a59ea26b\/manifest.json"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode install /data/local/tmp/up/does-not-exist
+{"error":{"code":"INVALID_PACKAGE","message":"\/data\/local\/tmp\/up\/does-not-exist"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter no.such.tool '{}'
+{"error":{"code":"NOT_FOUND","message":"tool no.such.tool"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode show com.example.missing
+{"error":{"code":"NOT_FOUND","message":"com.example.missing"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode uninstall com.example.uptime-reporter
+{"error":{"code":"USAGE","message":"unknown operation"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode tools a b
+{"ok":false,"error":{"code":"USAGE","message":"usage: taku-plugin godmode list|market [refresh]|tools [TOOLSET]|tool ID NAME|checks [ID]|run-check ID NAME JSON|evidence [ID]|show ID|install PATH|install-url JSON|remove ID|enable ID|disable ID|reload ID|rollback ID|call-tool ID NAME JSON"}}
+[exit 1]
+
+$ taku-plugin godmode shutdown
+{"error":{"code":"USAGE","message":"use init to stop service"},"ok":false}
+[exit 1]
+
+## source edits are not picked up by reload
+
+$ sed -i 's/text="up /text="EDITED /' /data/local/tmp/up/uptime-reporter/server.sh; grep -c EDITED /data/local/tmp/up/uptime-reporter/server.sh
+1
+[exit 0]
+
+$ taku-plugin godmode reload com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":true,"error":null,"previousGeneration":null,"manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"up 0h 0m 24s"}],"structuredContent":{"uptimeSeconds":24,"passed":true,"similarity":100,"summary":"up 0h 0m 24s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+## upgrade
+
+$ taku-plugin godmode install /data/local/tmp/up/v1.1.0
+{"result":{"id":"com.example.uptime-reporter","generation":"c0372f9e-865f-49f7-9d34-90e748062abb","enabled":true,"error":null,"previousGeneration":"13e5495d-a63d-4b6f-8534-f350f8592581","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.1.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"device up for 0h 0m 26s"}],"structuredContent":{"uptimeSeconds":26,"passed":true,"similarity":100,"summary":"device up for 0h 0m 26s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+## broken upgrade
+
+$ taku-plugin godmode install /data/local/tmp/up/broken-start
+{"error":{"code":"LOAD_FAILED","message":"java.io.IOException: Cannot run program \"\/system\/bin\/no-such-shell\" (in directory \"\/data\/local\/agentos\/godmode\/runtime\/5cdbb45c-1a0c-4396-921e-ebc9d7e2bd80\"): error=2, No such file or directory"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode list
+{"result":[{"id":"com.example.uptime-reporter","generation":"c0372f9e-865f-49f7-9d34-90e748062abb","enabled":true,"error":null,"previousGeneration":"13e5495d-a63d-4b6f-8534-f350f8592581","manifest":{"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.1.0","roles":["tool-provider","check-provider"],"minHostVersion":"1.0.0","runtime":"agent"},"state":"started"}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"device up for 0h 0m 28s"}],"structuredContent":{"uptimeSeconds":28,"passed":true,"similarity":100,"summary":"device up for 0h 0m 28s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+## reload failure and recovery
+
+$ taku-plugin godmode local '{"target":"local","action":"shell","command":"cp /data/local/agentos/godmode/installed/c0372f9e-865f-49f7-9d34-90e748062abb/server.sh /data/local/tmp/up/saved.sh; echo exit 1 > /data/local/agentos/godmode/installed/c0372f9e-865f-49f7-9d34-90e748062abb/server.sh; cat /data/local/agentos/godmode/installed/c0372f9e-865f-49f7-9d34-90e748062abb/server.sh"}'
+{"result":{"output":"exit 1\n","exitCode":0},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode reload com.example.uptime-reporter
+{"error":{"code":"RELOAD_FAILED","message":"reload failed: org.taku.plugins.host.PluginException: java.io.IOException: MCP provider closed stdout"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode list
+{"result":[{"id":"com.example.uptime-reporter","generation":"c0372f9e-865f-49f7-9d34-90e748062abb","enabled":true,"error":"reload failed: org.taku.plugins.host.PluginException: java.io.IOException: MCP provider closed stdout","previousGeneration":"13e5495d-a63d-4b6f-8534-f350f8592581","manifest":{"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.1.0","roles":["tool-provider","check-provider"],"minHostVersion":"1.0.0","runtime":"agent"},"state":"started"}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"device up for 0h 0m 32s"}],"structuredContent":{"uptimeSeconds":32,"passed":true,"similarity":100,"summary":"device up for 0h 0m 32s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode local '{"target":"local","action":"shell","command":"cp /data/local/tmp/up/saved.sh /data/local/agentos/godmode/installed/c0372f9e-865f-49f7-9d34-90e748062abb/server.sh"}'
+{"result":{"output":"","exitCode":0},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode reload com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"c0372f9e-865f-49f7-9d34-90e748062abb","enabled":true,"error":null,"previousGeneration":"13e5495d-a63d-4b6f-8534-f350f8592581","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.1.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode list
+{"result":[{"id":"com.example.uptime-reporter","generation":"c0372f9e-865f-49f7-9d34-90e748062abb","enabled":true,"error":null,"previousGeneration":"13e5495d-a63d-4b6f-8534-f350f8592581","manifest":{"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.1.0","roles":["tool-provider","check-provider"],"minHostVersion":"1.0.0","runtime":"agent"},"state":"started"}],"ok":true}
+[exit 0]
+
+## rollback
+
+$ taku-plugin godmode rollback com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"13e5495d-a63d-4b6f-8534-f350f8592581","enabled":true,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.0.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"up 0h 0m 37s"}],"structuredContent":{"uptimeSeconds":37,"passed":true,"similarity":100,"summary":"up 0h 0m 37s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode rollback com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"c0372f9e-865f-49f7-9d34-90e748062abb","enabled":true,"error":null,"previousGeneration":"13e5495d-a63d-4b6f-8534-f350f8592581","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.1.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"device up for 0h 0m 39s"}],"structuredContent":{"uptimeSeconds":39,"passed":true,"similarity":100,"summary":"device up for 0h 0m 39s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode install /data/local/tmp/up/flat.zip
+{"error":{"code":"VERSION_DOWNGRADE","message":"1.0.0 < 1.1.0"},"ok":false}
+[exit 1]
+
+## timeout
+
+$ taku-plugin godmode install /data/local/tmp/up/slow
+{"result":{"id":"com.example.uptime-reporter","generation":"32a2b2ae-0855-49cd-8676-cc291b0c7676","enabled":true,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.3.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":1000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"INTERNAL","message":"null"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode list
+{"result":[{"id":"com.example.uptime-reporter","generation":"32a2b2ae-0855-49cd-8676-cc291b0c7676","enabled":true,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.3.0","roles":["tool-provider","check-provider"],"minHostVersion":"1.0.0","runtime":"agent"},"state":"started"}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tools
+{"result":[],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"PROVIDER_STOPPED","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode enable com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"32a2b2ae-0855-49cd-8676-cc291b0c7676","enabled":true,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.3.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":1000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"PROVIDER_STOPPED","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode reload com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"32a2b2ae-0855-49cd-8676-cc291b0c7676","enabled":true,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.3.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":1000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tools
+{"result":[{"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"pluginId":"com.example.uptime-reporter","skills":[]}],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode run-check com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"CHECK_TIMEOUT","message":"check timed out: uptime.get"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode disable com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"32a2b2ae-0855-49cd-8676-cc291b0c7676","enabled":false,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.3.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":1000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"stopped","registrations":{"settings":{},"capabilities":[],"ui":{}}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode enable com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"32a2b2ae-0855-49cd-8676-cc291b0c7676","enabled":true,"error":null,"previousGeneration":"c0372f9e-865f-49f7-9d34-90e748062abb","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.3.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":1000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode tools
+{"result":[{"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"pluginId":"com.example.uptime-reporter","skills":[]}],"ok":true}
+[exit 0]
+
+## tool error
+
+$ taku-plugin godmode install /data/local/tmp/up/tool-error
+{"result":{"id":"com.example.uptime-reporter","generation":"29ee6ea9-5bac-4f5b-9542-9aab3d498b37","enabled":true,"error":null,"previousGeneration":"32a2b2ae-0855-49cd-8676-cc291b0c7676","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.4.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"isError":true,"content":[{"type":"text","text":"up 0h 0m 57s"}],"structuredContent":{"uptimeSeconds":57,"passed":true,"similarity":100,"summary":"up 0h 0m 57s, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode run-check com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"CHECK_FAILED","message":"provider reported check error"},"ok":false}
+[exit 1]
+
+## trust boundary
+
+$ cat /data/local/agentos/godmode/registry.json
+cat: /data/local/agentos/godmode/registry.json: Permission denied
+[exit 1]
+
+$ taku-plugin godmode install /data/local/tmp/up/trust
+{"result":{"id":"com.example.uptime-reporter","generation":"2858fb8e-86f2-4206-9822-e3f754decfdb","enabled":true,"error":null,"previousGeneration":"29ee6ea9-5bac-4f5b-9542-9aab3d498b37","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.5.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"result":{"content":[{"type":"text","text":"up 0h 1m 0s; root u:r:su:s0; registry.json is 202 bytes"}],"structuredContent":{"uptimeSeconds":60,"passed":true,"similarity":100,"summary":"up 0h 1m 0s; root u:r:su:s0; registry.json is 202 bytes, minimum 0s","unknowns":[]}},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode show com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","generation":"2858fb8e-86f2-4206-9822-e3f754decfdb","enabled":true,"error":null,"previousGeneration":"29ee6ea9-5bac-4f5b-9542-9aab3d498b37","manifest":{"schemaVersion":1,"id":"com.example.uptime-reporter","name":"Uptime Reporter","description":"Report how long this device has been running.","version":"1.5.0","minHostVersion":"1.0.0","roles":["tool-provider","check-provider"],"runtime":"agent","targets":["local"],"capabilities":["device-uptime"],"permissions":[],"ui":[],"settings":[],"hooks":[],"mcp":{"args":["server.sh"],"command":"\/system\/bin\/sh"},"skills":[],"healthcheck":{"timeoutMs":5000},"checks":[{"id":"uptime.get","title":"Minimum uptime","description":"Passes when the device has been up for at least minSeconds.","kinds":["health"],"targets":["local"]}]},"state":"started","registrations":{"ui":{},"settings":{},"capabilities":[],"tools":[{"id":"uptime.get","name":"uptime.get","title":"uptime.get","description":"Return device uptime","toolset":"com.example.uptime-reporter","effects":[],"capabilities":[],"requirements":[]}],"skills":[],"health":"running"}},"ok":true}
+[exit 0]
+
+$ ps -A -o USER,PID,PPID,LABEL,ARGS | grep -E "server.sh|AndroidServer" | grep -v grep
+root          1353     1 u:r:su:s0                      app_process /system/bin org.taku.plugins.host.AndroidServer /data/local/agentos/godmode taku-godmode
+root          4165  1353 u:r:su:s0                      sh server.sh
+[exit 0]
+
+## remove
+
+$ taku-plugin godmode remove com.example.uptime-reporter
+{"result":{"id":"com.example.uptime-reporter","removed":true},"ok":true}
+[exit 0]
+
+$ taku-plugin godmode list
+{"result":[],"ok":true}
+[exit 0]
+
+$ taku-plugin godmode call-tool com.example.uptime-reporter uptime.get '{}'
+{"error":{"code":"NOT_FOUND","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
+
+$ taku-plugin godmode remove com.example.uptime-reporter
+{"error":{"code":"NOT_FOUND","message":"com.example.uptime-reporter"},"ok":false}
+[exit 1]
