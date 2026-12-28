@@ -39,6 +39,8 @@ To run it as a check, pass the minimum uptime in seconds. The result contains `"
 taku-plugin godmode run-check com.example.uptime-reporter uptime.get '{"minSeconds":3600}'
 ```
 
+`minSeconds` defaults to 0 when it is left out. If it is supplied, it must be a whole number from 0 to 2147483647. Any other value, including a string, a negative number or a fraction, returns a `-32602` error instead of a result.
+
 Remove the plugin when you have finished:
 
 ```bash
@@ -64,6 +66,8 @@ node sdk/plugins/validate.mjs /path/to/taku-uptime-reporter/uptime-reporter/mani
 
 ## Tests
 
+`python3 test/protocol-test.py` checks the plugin's replies on your computer, without a device.
+
 The scripts in [`test`](test) run against a connected emulator and record each command and its output in [`test/logs`](test/logs). They need `bash`, `perl`, `python3`, and `zip` on your computer.
 
 ```bash
@@ -88,8 +92,8 @@ test/reboot.sh emulator-5580      # restarts the device twice
 
 [`test/app-probe`](test/app-probe) is a small Android app that contacts the host without permission and is refused with `PERMISSION_DENIED`. Building it requires the Android SDK and a JDK.
 
-The included logs come from Taku OS 1.4.4 on the ARM64 emulator, build `TakuOS1.4.4-20261215110900`, with SELinux enforcing.
+The included logs come from Taku OS 1.4.4 on the ARM64 emulator, build `TakuOS1.4.4-20261215110900`, with SELinux enforcing. They were recorded before the stricter `minSeconds` checking was added.
 
 ## License
 
-[Apache-2.0](LICENSE). `server.sh` is modeled on the [`hello-world` example](https://github.com/Taku-OS/taku-os/tree/main/examples/godmode/hello-world) from Taku OS, which uses the same license.
+[Apache-2.0](LICENSE). `server.sh` is modeled on the [`hello-world` example](https://github.com/Taku-OS/taku-os/tree/main/examples/godmode/hello-world) from Taku OS, and its JSON parser comes from the [`focus-mode` example](https://github.com/Taku-OS/taku-os/tree/main/examples/godmode/focus-mode). Both use the same license.

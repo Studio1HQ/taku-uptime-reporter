@@ -11,7 +11,7 @@ mk broken-start 1.2.0    # entry command does not exist
 perl -pi -e 's#/system/bin/sh#/system/bin/no-such-shell#' "$out/broken-start/manifest.json"
 mk slow 1.3.0            # tool sleeps past the timeout
 perl -pi -e 's/"timeoutMs": 5000/"timeoutMs": 1000/' "$out/slow/manifest.json"
-perl -pi -e 's/^  min=\$/  sleep 5\n  min=\$/' "$out/slow/server.sh"
+perl -pi -e 's/^  read -r up /  sleep 5\n  read -r up /' "$out/slow/server.sh"
 mk tool-error 1.4.0      # tool reports isError
 perl -pi -e 's/\{"content":\[\{"type"/{"isError":true,"content":[{"type"/' "$out/tool-error/server.sh"
 mk trust 1.5.0           # tool also runs id and reads a root-only file; nothing extra is declared
